@@ -23,6 +23,13 @@ static const int8_t FM1_KEYMAP[6][FM1_NCOL] = {      /* as hal/fm1_input.h: key 
 #define UI_PAGES_HARNESS_ONLY 1
 #include "../../tests/ui_pages_test.c"
 
+#if KARMA_KID                                        /* My First Groovebox (kid.c) over the same firmware */
+#include "../../firmware/src/kid.c"
+#define ui_input kid_input
+#define ui_leds kid_leds
+#define ui_draw kid_draw
+#endif
+
 #define EXPORT __attribute__((used, visibility("default")))
 #undef __attribute__
 
@@ -100,6 +107,9 @@ EXPORT void web_boot(void)
     }
     TDRUM->p[P_E0] = DRUM_DEFAULT_KIT;
     go_home();
+#if KARMA_KID
+    kid_start();
+#endif
     ui.force = 1;
     boot_t = 0;                                       /* (KARMA 3.0: the boot animation) */
     web_booted = 1;

@@ -29,6 +29,10 @@ enum { V_POLY, V_MONO, V_LEGATO, V_UNISON };   /* P_VOICE */
 #define ENGI_ELEM (13u + FELUCCA_SLICE)    /* ELEMENTS (Elements' exciters on PHYS's bank: eng_elem.c) */
 #define ENGI_ACID (14u + FELUCCA_SLICE)    /* ACID (X0X's TB-303: eng_acid.c) */
 #define ENGI_JUNO (15u + FELUCCA_SLICE)    /* JUNO (FM-106's Juno-106 voice: eng_juno.c) */
+#ifndef KARMA_KID
+#define KARMA_KID 0
+#endif
+#define ENGI_SAMPLE 4u           /* SAMPLE's old number; only the kid build plays it (engines.c) */
 #define ENGI_FM6 9u              /* the FM6 engine's index (eng_fm6.c, the stores: append-only) */
 #define UP_SLOTS 32u             /* user presets (upreset.c) */
 #define NELEM(a) (sizeof(a) / sizeof((a)[0]))

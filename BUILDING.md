@@ -62,6 +62,21 @@ Build options (environment, `0` or `1`; defaults in `firmware/src/felucca.c`):
 | `FELUCCA_UAC` | 1 | USB audio input: the master output, 44.1 kHz stereo (after Felucca 1.0) |
 | `FELUCCA_UART` | 1 | TRS MIDI IN (the 3.5 mm jack) |
 
+## My First Groovebox
+
+This fork builds a child's version of KARMA by default (`KARMA_KID=1`): `firmware/src/kid.c`, a Play screen over
+KARMA's engines. It lights the keys, names and draws the notes, and starts on a sampled grand piano. `KARMA_KID=0`
+builds KARMA itself, unchanged:
+
+```
+sh web/emu/build.sh                  # the simulator: My First Groovebox
+KARMA_KID=0 sh web/emu/build.sh      # the simulator: KARMA
+KARMA_KID=0 sh build.sh             # KARMA's own package (build/felucca.fwsc); without it build/first-groovebox.fwsc
+```
+
+`tests/run_tests.sh` is KARMA's suite plus `tests/kid_test.c`; it checks a package built with `KARMA_KID=0`.
+The Play screen's letters, clefs and pictures are in `firmware/src/kid_assets.h`, made by `tools/gen_kid_assets.py`.
+
 ## Samples
 
 The CC0 instrument samples that the SAMPLE engine uses are in `assets/samples-cc0/`

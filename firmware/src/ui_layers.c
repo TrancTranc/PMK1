@@ -36,7 +36,7 @@ static void layers_init(void)
 {
     uint32_t l;
     for (l = LY_FX; l < LY_COUNT; l++)
-        ly_bit[l] = 1u << panel.btn[LAYER_BTN[l]];
+        ly_bit[l] = KARMA_KID ? 0u : 1u << panel.btn[LAYER_BTN[l]];   /* (the kid layer: no button turns the keys into tools) */
     dyn_bit[0] = 1u << panel.btn[B_OCTDN];
     dyn_bit[1] = 1u << panel.btn[B_OCTUP];
     ft_btn_mask = 1u << panel.btn[B_REC];

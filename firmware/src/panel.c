@@ -103,9 +103,16 @@ static uint8_t usb_stems_set;                   /* menu USB AUDIO = STEMS: the 6
 #define USB_STEMS_NOW 0                         /* (a build without usb.c: the host tests of the UI) */
 #endif
 static uint8_t vis_style;                       /* the visualiser's style, 0..10 (ui_vis.c) */
+#if KARMA_KID
+static uint8_t kid_solfa;                       /* kid.c: the notes are Do Re Mi, not C D E */
+#endif
 static uint32_t lights_word(void)
 {
-    return (uint32_t)lights_lvl | (uint32_t)lights_keys << 4 | (uint32_t)(lights_notes != 0u) << 8 |
+    return
+#if KARMA_KID
+           (uint32_t)(kid_solfa != 0u) << 30 |
+#endif
+           (uint32_t)lights_lvl | (uint32_t)lights_keys << 4 | (uint32_t)(lights_notes != 0u) << 8 |
            (uint32_t)(rec_tempo != 0u) << 9 | (uint32_t)(rec_count != 0u) << 10 | (uint32_t)(usb_full != 0u) << 11 |
            (uint32_t)(lights_sync % 3u) << 12 | (uint32_t)(lights_mout != 0u) << 14 | (uint32_t)(lights_min == 1u) << 15 |
            (uint32_t)(usb_serial != 0u) << 16 | (uint32_t)(vis_style % 11u) << 17 |
@@ -131,6 +138,9 @@ static void lights_from_word(uint32_t w)
         midi_knobs = 4u;
     usb_serial = (uint8_t)((w >> 16) & 1u);
     usb_stems_set = (uint8_t)((w >> 29) & 1u);
+#if KARMA_KID
+    kid_solfa = (uint8_t)((w >> 30) & 1u);
+#endif
     if (usb_stems_set)
         usb_full = 0;
     vis_style = (uint8_t)(((w >> 17) & 15u) % 11u);   /* the visualiser (ui_vis.c); 0 in 2.3 = OSCILLOSCOPE */     /* menu USB SERIAL (usb.c usb_cdc_on, at the next start); 0 in 2.3 = OFF */
