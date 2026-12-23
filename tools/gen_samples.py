@@ -48,7 +48,9 @@ CC0_SETS = [("PIANO", "piano"), ("BASS", "oneshot"), ("VIBES", "oneshot"), ("HOR
             ("STRGS", "oneshot"), ("FLUTE", "sus"), ("SCRCH", "oneshot"), ("KIT", "kit")]
 # the instrument sets built in: none (this firmware keeps the flash for its synthesis engines; SLOOP: all seven,
 # 300 KB). The SAMPLE engine plays the drum kit and the user's own sets. The key of the cache holds it.
-INSTRUMENT_SETS = ()
+# The kid build (KARMA_KID=1, tools/build.py's default) brings back one, for its grand piano: 44 KB.
+KID = os.environ.get("KARMA_KID", "1") != "0"
+INSTRUMENT_SETS = ("PIANO",) if KID else ()
 # the sampled GM drum kit (the CC0 recordings, 86 KB): out, as the instruments; the drum track's kits 0..4 are
 # synthesised now (firmware/src/hex_drums.c)
 GM_KIT_SAMPLES = False
@@ -438,7 +440,7 @@ def input_key(have_cc0):
     here = Path(__file__).resolve().parent
     for p in (here / "gen_samples.py", here / "sampleio.py"):
         h.update(p.read_bytes())
-    h.update(repr((sys.version_info[:2], have_cc0, os.environ.get("FELUCCA_SLICE") == "1")).encode())   # sum() differs across versions
+    h.update(repr((sys.version_info[:2], have_cc0, os.environ.get("FELUCCA_SLICE") == "1", KID)).encode())   # sum() differs across versions
     files = sorted(GENDIR.glob("*.wav"))
     if have_cc0:
         files += sorted(CC0.glob("*/*.wav"))

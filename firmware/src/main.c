@@ -133,7 +133,8 @@ static void felucca_init(void)
     TDRUM->p[P_E0] = DRUM_DEFAULT_KIT;        /* the 808 kit */
     song.sel = 0;
     song.master_q12 = 2048;
-    autosave_resume();                        /* the project as it was left (project.c) */
+    if (!KARMA_KID)
+        autosave_resume();                    /* the project as it was left (project.c) */
     song.g[G_SYNC] = (int16_t)lights_sync;    /* a setting of the FM-1 (panel.c) */
     song.g[G_MIDI] = (int16_t)lights_mout;
     song.g[G_ROUTE] = (int16_t)lights_min;
@@ -142,8 +143,21 @@ static void felucca_init(void)
     song.g[G_DRCH] = midi_set[3], song.g[G_CHOTH] = midi_set[4], song.g[G_BEND] = midi_set[5];   /* settings of the FM-1) */
     layers_init();                            /* the panel's layer buttons for the keys (ui_layers.c) */
     go_home();
+#if KARMA_KID
+    kid_start();
+#endif
     ui.force = 1;
 }
+
+#if KARMA_KID                                   /* the screens the main loop runs: the child's (kid.c), or KARMA's */
+#define loop_input kid_input
+#define loop_leds kid_leds
+#define loop_draw kid_draw
+#else
+#define loop_input ui_input
+#define loop_leds ui_leds
+#define loop_draw ui_draw
+#endif
 
 static void fm1_main(void)
 {
@@ -310,22 +324,23 @@ static void fm1_main(void)
         felucca_dbg.page = ui.page;
         felucca_dbg.home = ui.home;
         felucca_dbg.stage = 1;
-        ui_input();
+        loop_input();
         felucca_dbg.stage = 2;
-        ui_leds();
-        ui_draw();
+        loop_leds();
+        loop_draw();
 #if KARMA_ANN
         speak(fm1_ms);                                  /* the screen reader: what changed */
         ann_tick(fm1_ms);
 #endif
         felucca_dbg.stage = 8;
-        autosave_tick();                                /* the working project into flash, when quiet */
+        if (!KARMA_KID)                                 /* (the kid layer leaves the working project alone) */
+            autosave_tick();                             /* the working project into flash, when quiet */
 #if FELUCCA_ARRANGER
         sections_flush();                               /* live sections / the recorded song, when quiet */
 #endif
         felucca_dbg.stage = 9;
         while (fm1_ms - m < 15u) {                               /* ~60 UI frames/s at most */
-            ui_input();
+            loop_input();
 #if FELUCCA_OTA
 #if KARMA_ANN
             {

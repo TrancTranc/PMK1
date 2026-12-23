@@ -32,6 +32,7 @@ PLX="build/host/libplx.a -lc++"
 # the generated headers the FM6 engine needs (tools/build.py generate() makes them too; no Pillow needed)
 mkdir -p build/gen
 [ build/gen/felucca_tables.h -nt tools/gen_tables.py ] || python3 tools/gen_tables.py build/gen/felucca_tables.h
+KARMA_KID=0 python3 tools/gen_samples.py build/gen/felucca_samples.h >/dev/null     # (KARMA's own samples: these tests are its)
 
 $CC -o "$OUT/storage_test" tests/storage_test.c
 run "flash storage (A/B, torn writes)" "$OUT/storage_test"
@@ -85,6 +86,10 @@ run "after Felucca 1.4 / 1.5: INSERT, filter TYPE, ENV SYNC, LFO 2, drum mutes, 
 
 $CC -O2 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o "$OUT/ui_pages_test" tests/ui_pages_test.c $PLX -lm
 run "live UI: pages, layers (punch, steps, erase, roll, key, mix), holds, drums, REC, fuzz" "$OUT/ui_pages_test" "$OUT"
+mkdir -p build/gen-kid                               # My First Groovebox (firmware/src/kid.c), with its piano
+KARMA_KID=1 python3 tools/gen_samples.py build/gen-kid/felucca_samples.h >/dev/null
+$CC -O2 -w -DKARMA_KID=1 -Ibuild/gen-kid -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o "$OUT/kid_test" tests/kid_test.c $PLX -lm
+run "My First Groovebox: the keys, the note names, the sounds (level, tuning), nothing else in reach" "$OUT/kid_test" "$OUT"
 $CC -O1 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -Itests -o "$OUT/acid_mem_test" tests/acid_mem_test.c $PLX -lm
 run "ACID GEN: each synth track its own settings (3.1.5)" "$OUT/acid_mem_test"
 $CC -O2 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o "$OUT/speak_test" tests/speak_test.c $PLX -lm

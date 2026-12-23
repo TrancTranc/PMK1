@@ -94,7 +94,12 @@ static void *eng_arena_of(const track_t *t, uint32_t eng)
 #include "eng_slice.c"
 #endif
 
-static const engine_t *const ENGINES[NENGINES] = {&ENG_GONE, &ENG_GONE, &ENG_GONE, &ENG_GONE, &ENG_GONE,
+static const engine_t *const ENGINES[NENGINES] = {&ENG_GONE, &ENG_GONE, &ENG_GONE, &ENG_GONE,
+#if KARMA_KID
+                                                    &ENG_SAMPLE,   /* 4: the sampled piano (tools/gen_samples.py) */
+#else
+                                                    &ENG_GONE,
+#endif
                                                     &ENG_GONE, &ENG_GONE, &ENG_GONE, &ENG_GONE,
                                                     &ENG_GONE,   /* 9: FM6 was here */
                                                     &ENG_GONE, &ENG_GONE,   /* PHYS, NOISE were here */
@@ -107,6 +112,10 @@ static const engine_t *const ENGINES[NENGINES] = {&ENG_GONE, &ENG_GONE, &ENG_GON
 static int eng_allowed(const track_t *t, uint32_t e)
 {
     uint32_t p = (uint32_t)(t - trk);
+#if KARMA_KID
+    if (p == 0u && e == ENGI_SAMPLE)
+        return 1;
+#endif
     return p == 0u ? (e == ENGI_ACID || e == ENGI_JUNO) : p == 1u ? e == ENGI_ELEM : p == 2u ? e == ENGI_PRISM : 0;
 }
 static uint32_t eng_default(const track_t *t)        /* the engine a track falls back to */

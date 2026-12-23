@@ -2,6 +2,9 @@
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* SLOOP (based on FELUCCA): one compilation unit (the HAL is header-only). Order matters. */
 #include <stdint.h>
+#ifndef KARMA_KID
+#define KARMA_KID 0              /* 1: My First Groovebox (kid.c), a child's screens over KARMA; build.py's default */
+#endif
 #define PR_WAVES_FROM_PLX 1      /* PLAITS WAVE (prism_dsp.c) reads Plaits' own 50 KB wavetable: one copy (plx.cc) */
 #ifndef KARMA_DUAL_CORE                  /* (before the HAL: fm1_sys.h holds CPU1 at every reset with it) */
 #define KARMA_DUAL_CORE 1        /* CPU1 renders tracks 2 and 3 (fx.c mix_block; the worker after Melodee). On Ariel's FM-1
@@ -75,7 +78,7 @@
 #include "audio.c"
 #include "panel.c"
 #ifndef KARMA_ANN
-#define KARMA_ANN 1              /* a screen reader on the computer (fm1-reader): announce.c, ui_speak.c */
+#define KARMA_ANN (!KARMA_KID)              /* a screen reader on the computer (fm1-reader): announce.c, ui_speak.c */
 #endif
 #include "ui.c"
 #if KARMA_ANN
@@ -93,6 +96,9 @@
 #include "ui_layers.c"       /* hold a function button: what the keys and knobs do (TE style) */
 #include "ui_menu.c"
 #include "ui_input.c"
+#if KARMA_KID
+#include "kid.c"
+#endif
 #if KARMA_ANN
 #include "ui_speak.c"            /* what the screen shows, for the screen reader */
 #endif

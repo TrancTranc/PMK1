@@ -69,6 +69,8 @@ kbd { font: 600 11px ui-monospace, Menlo, monospace; border: 1px solid var(--rul
 footer { margin-top: 12px; font-size: 12px; }
 footer nav a { margin: 0 6px; }
 footer small { font-size: 11px; opacity: .8; }
+.kid-only, [data-kid] .karma-only { display: none; }      /* data-kid: build.sh sets it for My First Groovebox */
+[data-kid] .kid-only { display: block; }
 </style>
 </head>
 <body>
@@ -79,7 +81,15 @@ footer small { font-size: 11px; opacity: .8; }
   <div class="start" id="start"><button id="go" type="button">Switch on</button><p id="status" hidden></p></div>
 </div>
 
-<p class="keys">
+<p class="keys kid-only">
+  <span><kbd>B</kbd> is middle C, then <kbd>N</kbd> D, <kbd>M</kbd> E, <kbd>,</kbd> F, <kbd>.</kbd> G</span>
+  <span><kbd>↑</kbd> <kbd>↓</kbd> sound family</span>
+  <span><kbd>←</kbd> <kbd>→</kbd> sound</span>
+  <span><kbd>[</kbd> <kbd>]</kbd> octave</span>
+  <span><kbd>2</kbd> C D E or Do Re Mi</span>
+  <span>Knobs: drag up and down, or scroll</span>
+</p>
+<p class="keys karma-only">
   <span><kbd>Z</kbd>–<kbd>'</kbd> <kbd>Q</kbd>–<kbd>O</kbd> keys</span>
   <span><kbd>1</kbd>–<kbd>=</kbd> FX … REC</span>
   <span><kbd>[</kbd> <kbd>]</kbd> OCT</span>
@@ -90,8 +100,8 @@ footer small { font-size: 11px; opacity: .8; }
 
 <p class="keys" id="midistat" aria-live="polite">MIDI: switch on first</p>
 <p class="keys"><button id="rec" type="button">● Record</button> <span id="recstat">the screen and the sound, as a video file</span></p>
-<p class="keys"><button id="psave" type="button">Save pattern</button> <button id="popen" type="button">Open pattern</button> <input id="pfile" type="file" accept=".fm1p,.bin,.json" hidden> <span id="pstat">a reload starts a new pattern: Save pattern keeps yours</span></p>
-<p class="keys"><button id="demo" type="button">Load demo pattern</button> <span>then press PLAY</span> · <a href="#" id="csopen" style="color:inherit">Cheat sheet: where everything is</a></p>
+<p class="keys karma-only"><button id="psave" type="button">Save pattern</button> <button id="popen" type="button">Open pattern</button> <input id="pfile" type="file" accept=".fm1p,.bin,.json" hidden> <span id="pstat">a reload starts a new pattern: Save pattern keeps yours</span></p>
+<p class="keys karma-only"><button id="demo" type="button">Load demo pattern</button> <span>then press PLAY</span> · <a href="#" id="csopen" style="color:inherit">Cheat sheet: where everything is</a></p>
 
 <footer>
   <a href="https://github.com/eatyourgreensstudio-dotcom/karma-fm1">KARMA</a>, free FM-1 firmware by Ariel Muchnik: a fork of <a href="https://github.com/isod89/sloop-fm1">SLOOP</a> by isod89, itself based on <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita, Hügelton Instruments · <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · this page after Felucca's browser build and charlesvestal's <a href="https://github.com/charlesvestal/fm1-x0x">X0X</a> · DotGothic16 font, <a href="fonts/OFL.txt">SIL OFL 1.1</a><br>
@@ -339,7 +349,8 @@ const KEYMAP = {};
 ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "Minus", "Equal"]
   .forEach((c, i) => KEYMAP[c] = { btn: B[[...ROW1, ...ROW2][i]] });
 Object.assign(KEYMAP, { BracketLeft: { btn: B["OCT-"] }, BracketRight: { btn: B["OCT+"] } });
-const ARROWS = { ArrowUp: [EN.SELECT, 1], ArrowDown: [EN.SELECT, -1], ArrowRight: [EN.ALGORITHM, 1], ArrowLeft: [EN.ALGORITHM, -1] };
+const ARROW_LR = document.documentElement.hasAttribute("data-kid") ? EN.PRESETS : EN.ALGORITHM;
+const ARROWS = { ArrowUp: [EN.SELECT, 1], ArrowDown: [EN.SELECT, -1], ArrowRight: [ARROW_LR, 1], ArrowLeft: [ARROW_LR, -1] };
 addEventListener("keydown", (e) => {
   if (!node || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.(".hit.knob")) return;
   if (ARROWS[e.code]) { const [r, n] = ARROWS[e.code]; turn(knobs.find((k) => k.role === r), n); e.preventDefault(); return; }

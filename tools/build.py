@@ -41,6 +41,9 @@ CFLAGS = ["-Os", "-ffunction-sections", "-fno-builtin", "-Wall", "-Wno-unused-fu
 for _k in ("KARMA_CPU1_HEX", "KARMA_CPU1_FX", "KARMA_T5_RAM", "KARMA_FX_WAIT", "KARMA_BAL_MEAS"):              # (3.1.3 test builds: 0 = that work on CPU0, as 3.1.2)
     if os.environ.get(_k):
         CFLAGS.append("-D%s=%s" % (_k, os.environ[_k]))
+# My First Groovebox (firmware/src/kid.c), a child's screens over KARMA. KARMA_KID=0: KARMA itself, as upstream
+KID = os.environ.get("KARMA_KID", "1") != "0"
+CFLAGS.append("-DKARMA_KID=%d" % KID)
 # the AC79's single-precision FPU (the SDK's own flags, as X0X builds): ACID (eng_acid.c) and ACID GEN compute in
 # float. It works on the general registers, so the audio interrupt saves nothing more; doubles stay in software
 FPU = ["-mcpu=r3", "-mfprev1", "-ffp-contract=off"]
@@ -460,7 +463,8 @@ def main():
     pkg = fm1pkg_make.ufw(fm1pkg_make.flash_image(img, fm1pkg_make.KEY), ota, PRODUCT)
     (OUT / name).write_bytes(pkg)
     if not a.release:               # the same package by the firmware's name (felucca.fwsc stays for the tests/tools)
-        karma = "karma-rxclock.fwsc" if os.environ.get("FM1_AUDIO_RX_CLOCK", "0") not in ("", "0") else "karma.fwsc"
+        base = "first-groovebox" if KID else "karma"
+        karma = base + "-rxclock.fwsc" if os.environ.get("FM1_AUDIO_RX_CLOCK", "0") not in ("", "0") else base + ".fwsc"
         if os.environ.get("KARMA_DUAL_CORE", "") == "0":
             karma = karma.replace(".fwsc", "-single.fwsc")   # (one core: its own name; dual core is the default)
         if os.environ.get("KARMA_PCOST", "0") not in ("", "0"):
