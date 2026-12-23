@@ -71,7 +71,7 @@ builds KARMA itself, unchanged:
 ```
 sh web/emu/build.sh                  # the simulator: My First Groovebox
 KARMA_KID=0 sh web/emu/build.sh      # the simulator: KARMA
-KARMA_KID=0 ./build.sh               # KARMA's own package (build/felucca.fwsc); without it build/first-groovebox.fwsc
+KARMA_KID=0 sh build.sh             # KARMA's own package (build/felucca.fwsc); without it build/first-groovebox.fwsc
 ```
 
 `tests/run_tests.sh` is KARMA's suite plus `tests/kid_test.c`; it checks a package built with `KARMA_KID=0`.
